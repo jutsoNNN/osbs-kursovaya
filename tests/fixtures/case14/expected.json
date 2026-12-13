@@ -1,0 +1,20 @@
+{
+  "topic": "14",
+  "scope": "Контрольные факты для смысловой проверки; не готовое решение приложения",
+  "facts": {
+    "matched": [
+      "a.txt"
+    ],
+    "modified": [
+      "b.txt"
+    ],
+    "missing": [
+      "d.txt"
+    ],
+    "extra": [
+      "c.txt"
+    ],
+    "bSizeMatches": true,
+    "bHashMatches": false
+  }
+}

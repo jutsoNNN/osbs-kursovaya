@@ -1,0 +1,18 @@
+{
+  "name": "filelab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Сервис проверки доставленного комплекта по манифесту (курсовая, тема 14)",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.mjs",
+    "worker": "node worker.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "yauzl": "^3.2.0"
+  }
+}

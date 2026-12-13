@@ -1,0 +1,524 @@
+
+==================================================
+Испытание: Состояние стенда
+Дата: 2026-12-12 02:08:28 UTC   Версия: 14-1.0.1
+Параметры: нет
+Ожидается: службы active и enabled, node от filelab, порты 22, 80, 3000
+Факт:
+v24.22.2
+active
+active
+active
+enabled
+enabled
+enabled
+filelab     1492 /usr/local/bin/node /opt/filelab/server.mjs
+filelab     1494 /usr/local/bin/node /opt/filelab/worker.mjs
+LISTEN 0      511        127.0.0.1:3000      0.0.0.0:*    users:(("MainThread",pid=1492,fd=24))                                         
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=761,fd=3),("systemd",pid=1,fd=155))                        
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=1512,fd=5),("nginx",pid=1511,fd=5),("nginx",pid=742,fd=5))
+LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=761,fd=4),("systemd",pid=1,fd=157))                        
+
+==================================================
+Испытание: Обычное задание (контрольный случай cases/14)
+Дата: 2026-12-12 02:08:28 UTC   Версия: 14-1.0.1
+Параметры: params={}; лимит 1; задержка 0
+Ожидается: succeeded; matched=1, modified=1 (b.txt: размер совпал, SHA256 нет), missing=1, extra=1
+Факт:
+Задание принято: 28be7db4-3743-411c-8b31-c9495aa8c2c2
+{"id":"28be7db4-3743-411c-8b31-c9495aa8c2c2","state":"succeeded","createdAt":"2026-12-12T02:08:28.605Z","startedAt":"2026-12-12T02:08:29.051Z","finishedAt":"2026-12-12T02:08:29.169Z","error":null,"inputs":[{"index":1,"role":"manifest","name":"manifest.json","size":381},{"index":2,"role":"delivery","name":"delivery.zip","size":291}],"results":[{"name":"verification.json","size":1771,"url":"/api/jobs/28be7db4-3743-411c-8b31-c9495aa8c2c2/results/verification.json"}],"summary":{"expectedFiles":3,"deliveredFiles":3,"matched":1,"modified":1,"missing":1,"extra":1,"verdict":"mismatch"}}
+Dec 12 02:08:28 filelab node[1492]: {"time":"2026-12-12T02:08:28.605Z","event":"job_accepted","jobId":"28be7db4-3743-411c-8b31-c9495aa8c2c2","inputBytes":672}
+Dec 12 02:08:29 filelab node[1494]: {"time":"2026-12-12T02:08:29.063Z","event":"job_started","jobId":"28be7db4-3743-411c-8b31-c9495aa8c2c2","pid":1565}
+Dec 12 02:08:29 filelab node[1494]: {"time":"2026-12-12T02:08:29.169Z","event":"job_succeeded","jobId":"28be7db4-3743-411c-8b31-c9495aa8c2c2","verdict":"mismatch"}
+/var/lib/filelab/jobs/28be7db4-3743-411c-8b31-c9495aa8c2c2/input:
+total 8
+-rw-r----- 1 filelab filelab 381 Dec 12 02:08 1.bin
+-rw-r----- 1 filelab filelab 291 Dec 12 02:08 2.bin
+
+/var/lib/filelab/jobs/28be7db4-3743-411c-8b31-c9495aa8c2c2/results:
+total 4
+-rw-r----- 1 filelab filelab 1771 Dec 12 02:08 verification.json
+
+==================================================
+Испытание: Неправильный параметр
+Дата: 2026-12-12 02:08:30 UTC   Версия: 14-1.0.1
+Параметры: params={"x":1}; params={bad
+Ожидается: HTTP 400, задание не создаётся
+Факт:
+{"error":{"code":"invalid_params","message":"У этой темы нет параметров: params должен быть пустым объектом {}"}} [400]
+{"error":{"code":"invalid_params","message":"Поле params не является корректным JSON"}} [400]
+
+==================================================
+Испытание: Неправильное содержимое: delivery не ZIP
+Дата: 2026-12-12 02:08:30 UTC   Версия: 14-1.0.1
+Параметры: params={}
+Ожидается: failed/zip_invalid, следующее задание выполняется
+Факт:
+Задание принято: bf8f46af-ba4d-420b-a5bf-828216e758dc
+{"id":"bf8f46af-ba4d-420b-a5bf-828216e758dc","state":"failed","createdAt":"2026-12-12T02:08:30.936Z","startedAt":"2026-12-12T02:08:31.056Z","finishedAt":"2026-12-12T02:08:31.170Z","error":{"code":"zip_invalid","message":"Файл не является корректным ZIP-архивом"},"inputs":[{"index":1,"role":"manifest","name":"manifest.json","size":381},{"index":2,"role":"delivery","name":"bad.zip","size":23}],"results":[],"summary":null}
+Dec 12 02:08:31 filelab node[1494]: {"time":"2026-12-12T02:08:31.064Z","event":"job_started","jobId":"bf8f46af-ba4d-420b-a5bf-828216e758dc","pid":1613}
+Dec 12 02:08:31 filelab node[1494]: {"time":"2026-12-12T02:08:31.171Z","event":"job_failed","jobId":"bf8f46af-ba4d-420b-a5bf-828216e758dc","code":"zip_invalid"}
+Задание принято: cc07b750-c4eb-4064-9139-aee121e736d3
+17f3c8b1  succeeded  
+8cdaf628  succeeded  
+c6a90a2e  succeeded  
+28be7db4  succeeded  
+bf8f46af  failed  zip_invalid
+cc07b750  succeeded  
+running=0
+
+==================================================
+Испытание: Одновременная отправка 15 заданий
+Дата: 2026-12-12 02:08:39 UTC   Версия: 14-1.0.1
+Параметры: params={}; лимит 1; задержка 0
+Ожидается: все 15 succeeded, ни одного manifest_invalid
+Факт:
+Задание принято: 43bfafe3-ad62-44b3-b687-24401af7c939
+Задание принято: 94e8fb95-241b-450a-b3a4-65c30ac34643
+Задание принято: 718bbc07-acdc-4a1f-ad46-8716c032bb63
+Задание принято: 7b9c417e-c38e-4a4f-98ea-ae00572015c7
+Задание принято: 7d6d143c-cbbe-4aff-869c-99bd455fee0b
+Задание принято: 5a2963bd-2654-4b09-9b42-0ecf2fb0fd47
+Задание принято: 80c2f38c-2f46-4154-af3d-e2e72b25203c
+Задание принято: 03924cfe-9bb9-451d-959c-507af8552e42
+Задание принято: 49975a12-5e95-4795-b929-c4a242ae5607
+Задание принято: a5b701e3-b1df-4db6-afcc-c527d85f9ed2
+Задание принято: 39784350-0a0d-4be2-8000-07ff10306793
+Задание принято: 3f74a66d-7503-4216-bd6e-c1cfb8871153
+Задание принято: 0a3a5a60-16fa-49e6-81a8-e0b4e43f4bb8
+Задание принято: ed1f83ad-71f7-4f5d-9597-95fc33a005fb
+Задание принято: 4fcca1a5-eb25-47c1-bd90-f09dcef87f9d
+succeeded=14 failed=0 коды ошибок: нет
+
+==================================================
+Испытание: Включён тестовый режим
+Дата: 2026-12-12 02:08:57 UTC   Версия: 14-1.0.1
+Параметры: TEST_DELAY_MS=3000 (явная тестовая задержка, не вычисление), лимит 1
+Ожидается: в журнале worker_started с testDelayMs=3000, maxConcurrent=1
+Факт:
+Dec 12 02:08:58 filelab node[2046]: {"time":"2026-12-12T02:08:58.100Z","event":"worker_started","pid":2046,"maxConcurrent":1,"jobTimeoutMs":120000,"testDelayMs":3000}
+
+==================================================
+Испытание: Закрытие страницы после принятия
+Дата: 2026-12-12 02:10:38 UTC   Версия: 14-1.0.1
+Параметры: задержка 3000 мс; вкладка закрыта сразу после отправки
+Ожидается: задание завершается без страницы; после повторного открытия видно в списке с результатом
+Факт:
+80c2f38c  succeeded  
+0a3a5a60  succeeded  
+ed1f83ad  succeeded  
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+running=0
+Вкладку закрыл сразу после отправки: да. После повторного открытия задание в списке: найдено
+
+==================================================
+Испытание: Три задания при лимите 1
+Дата: 2026-12-12 02:10:49 UTC   Версия: 14-1.0.1
+Параметры: лимит 1, задержка 3000 мс
+Ожидается: running никогда больше 1, затем все succeeded
+Факт:
+Задание принято: 47ee4db1-a9fb-4cb0-a065-a3dc216d007f
+Задание принято: 6f737e7c-4578-4a5a-8f55-fc81d52ab198
+Задание принято: eace24b3-c26d-491b-92a0-f7ab025c7ad3
+02:10:50
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  running  
+6f737e7c  queued  
+eace24b3  queued  
+running=1
+---
+02:10:51
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  running  
+6f737e7c  queued  
+eace24b3  queued  
+running=1
+---
+02:10:52
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  running  
+6f737e7c  queued  
+eace24b3  queued  
+running=1
+---
+02:10:53
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  queued  
+eace24b3  queued  
+running=0
+---
+02:10:54
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  running  
+eace24b3  queued  
+running=1
+---
+02:10:55
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  running  
+eace24b3  queued  
+running=1
+---
+02:10:56
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  queued  
+running=0
+---
+02:10:57
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  running  
+running=1
+---
+02:10:58
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  running  
+running=1
+---
+02:10:59
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  running  
+running=1
+---
+02:11:00
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+running=0
+---
+02:11:02
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+running=0
+---
+02:11:03
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+running=0
+---
+02:11:04
+a5b701e3  succeeded  
+3f74a66d  succeeded  
+aa4ca00b  succeeded  
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+running=0
+---
+Dec 12 02:11:05 filelab node[2372]: {"time":"2026-12-12T02:11:05.393Z","event":"worker_started","pid":2372,"maxConcurrent":2,"jobTimeoutMs":120000,"testDelayMs":3000}
+
+==================================================
+Испытание: Три задания при лимите 2
+Дата: 2026-12-12 02:11:07 UTC   Версия: 14-1.0.1
+Параметры: лимит 2, задержка 3000 мс
+Ожидается: running не больше 2; API отвечает 200 во время обработки
+Факт:
+Задание принято: 64b5fe93-1bf7-45ea-9432-7515f361fd98
+Задание принято: 8fad1799-6651-4704-9349-942a58d76a1d
+Задание принято: 0c9f0f6a-6904-4742-9092-7ce571c6332e
+API во время обработки: 200
+02:11:08
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  running  
+8fad1799  running  
+0c9f0f6a  queued  
+running=2
+---
+02:11:09
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  running  
+8fad1799  running  
+0c9f0f6a  queued  
+running=2
+---
+02:11:10
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  running  
+8fad1799  running  
+0c9f0f6a  queued  
+running=2
+---
+02:11:11
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  running  
+running=1
+---
+02:11:12
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  running  
+running=1
+---
+02:11:13
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  running  
+running=1
+---
+02:11:15
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+running=0
+---
+02:11:16
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+running=0
+---
+02:11:17
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+running=0
+---
+02:11:18
+47ee4db1  succeeded  
+6f737e7c  succeeded  
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+running=0
+---
+
+==================================================
+Испытание: Измерение времени серии из 3 заданий
+Дата: 2026-12-12 02:11:19 UTC   Версия: 14-1.0.1
+Параметры: серия лимита 2, задержка 3000 мс
+Ожидается: ожидание = startedAt-createdAt; обработка = finishedAt-startedAt (~3000 мс); третье ждёт дольше первых двух
+Факт:
+64b5fe93  ожидание=488 мс  обработка=3122 мс
+8fad1799  ожидание=438 мс  обработка=3121 мс
+0c9f0f6a  ожидание=3884 мс  обработка=3103 мс
+Dec 12 02:11:36 filelab node[2632]: {"time":"2026-12-12T02:11:36.838Z","event":"worker_started","pid":2632,"maxConcurrent":1,"jobTimeoutMs":120000,"testDelayMs":10000}
+
+==================================================
+Испытание: Аварийное завершение обработчика (kill -9)
+Дата: 2026-12-12 02:11:38 UTC   Версия: 14-1.0.1
+Параметры: задержка 10000 мс, лимит 1; два задания
+Ожидается: первое failed/interrupted, run-job не осталось, второе выполняется после автоперезапуска
+Факт:
+Задание принято: 51ef2cdd-136b-4897-8c54-20b75db8adc9
+Задание принято: edcab005-6c0a-44b2-9b4a-8c8962ac1e68
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+51ef2cdd  running  
+edcab005  queued  
+running=1
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+51ef2cdd  failed  interrupted
+edcab005  running  
+running=1
+filelab     2710 /opt/node24/bin/node /opt/filelab/src/run-job.mjs /var/lib/filelab/jobs/edcab005-6c0a-44b2-9b4a-8c8962ac1e68/input/1.bin /var/lib/filelab/jobs/edcab005-6c0a-44b2-9b4a-8c8962ac1e68/input/2.bin /var/lib/filelab/jobs/edcab005-6c0a-44b2-9b4a-8c8962ac1e68/results /var/lib/filelab/jobs/edcab005-6c0a-44b2-9b4a-8c8962ac1e68/error.json
+(строк с run-job выше нет, если оставшихся процессов нет)
+Dec 12 02:11:36 filelab systemd[1]: filelab-worker.service: Deactivated successfully.
+Dec 12 02:11:36 filelab systemd[1]: Stopped filelab-worker.service - Filelab queue worker (topic 14).
+Dec 12 02:11:36 filelab systemd[1]: Started filelab-worker.service - Filelab queue worker (topic 14).
+Dec 12 02:11:36 filelab node[2632]: {"time":"2026-12-12T02:11:36.838Z","event":"worker_started","pid":2632,"maxConcurrent":1,"jobTimeoutMs":120000,"testDelayMs":10000}
+Dec 12 02:11:39 filelab node[2632]: {"time":"2026-12-12T02:11:39.364Z","event":"job_started","jobId":"51ef2cdd-136b-4897-8c54-20b75db8adc9","pid":2677}
+Dec 12 02:11:41 filelab systemd[1]: filelab-worker.service: Main process exited, code=killed, status=9/KILL
+Dec 12 02:11:41 filelab systemd[1]: filelab-worker.service: Failed with result 'signal'.
+Dec 12 02:11:44 filelab systemd[1]: filelab-worker.service: Scheduled restart job, restart counter is at 1.
+Dec 12 02:11:44 filelab systemd[1]: Started filelab-worker.service - Filelab queue worker (topic 14).
+Dec 12 02:11:44 filelab node[2699]: {"time":"2026-12-12T02:11:44.392Z","event":"job_interrupted","jobId":"51ef2cdd-136b-4897-8c54-20b75db8adc9","reason":"recovery_on_start"}
+Dec 12 02:11:44 filelab node[2699]: {"time":"2026-12-12T02:11:44.395Z","event":"worker_started","pid":2699,"maxConcurrent":1,"jobTimeoutMs":120000,"testDelayMs":10000}
+Dec 12 02:11:44 filelab node[2699]: {"time":"2026-12-12T02:11:44.405Z","event":"job_started","jobId":"edcab005-6c0a-44b2-9b4a-8c8962ac1e68","pid":2710}
+eace24b3  succeeded  
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+51ef2cdd  failed  interrupted
+edcab005  succeeded  
+running=0
+
+==================================================
+Испытание: Перезапуск API во время обработки
+Дата: 2026-12-12 02:12:01 UTC   Версия: 14-1.0.1
+Параметры: задержка 10000 мс; перезапускается только filelab-api
+Ожидается: задание не прервано и завершается succeeded
+Факт:
+Задание принято: 1ef95ada-1d34-415a-94ee-5537f9115aa0
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+51ef2cdd  failed  interrupted
+edcab005  succeeded  
+1ef95ada  running  
+running=1
+API после перезапуска: 200
+64b5fe93  succeeded  
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+51ef2cdd  failed  interrupted
+edcab005  succeeded  
+1ef95ada  succeeded  
+running=0
+Записей interrupted в журнале worker за последние 2 минуты: 1  (в этом испытании ожидается 0 новых после kill -9 выше, поэтому смотрите по времени)
+Dec 12 02:12:35 filelab node[2836]: {"time":"2026-12-12T02:12:35.462Z","event":"worker_started","pid":2836,"maxConcurrent":1,"jobTimeoutMs":120000,"testDelayMs":0}
+Задание принято: 5ba8d205-8014-42c7-ba7b-96dde7dfc513
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+51ef2cdd  failed  interrupted
+edcab005  succeeded  
+1ef95ada  succeeded  
+5ba8d205  succeeded  
+running=0
+
+==================================================
+Испытание: Перезагрузка Linux
+Дата: 2026-12-12 02:12:39 UTC   Версия: 14-1.0.1
+Параметры: задержка 0, лимит 1; sudo reboot
+Ожидается: службы запускаются сами, список заданий сохранён, running не остаётся
+Факт:
+Выполняется перезагрузка...
+--- После перезагрузки:
+2026-12-12 02:12:50
+active
+active
+active
+{"status":"ok","version":"14-1.0.1","topic":"14"}
+8fad1799  succeeded  
+0c9f0f6a  succeeded  
+51ef2cdd  failed  interrupted
+edcab005  succeeded  
+1ef95ada  succeeded  
+5ba8d205  succeeded  
+running в списке: 0
+
+==================================================
+Испытание: Итог серии из 15 одновременных отправок
+Дата: 2026-12-13 00:42:08 UTC   Версия: 14-1.0.1
+Параметры: задания, созданные 02:08:39–02:08:57 UTC
+Ожидается: succeeded=15, ошибок нет
+Факт:
+succeeded|-|15
+
+==================================================
+Испытание: Записи interrupted и запусков API
+Дата: 2026-12-13 00:42:19 UTC   Версия: 14-1.0.1
+Параметры: по журналам worker и API
+Ожидается: одна запись job_interrupted (после kill -9, 02:11:44); перезапуск API (02:12) новых не добавил
+Факт:
+Dec 12 02:11:44 filelab node[2699]: {"time":"2026-12-12T02:11:44.392Z","event":"job_interrupted","jobId":"51ef2cdd-136b-4897-8c54-20b75db8adc9","reason":"recovery_on_start"}
+Dec 12 00:26:26 filelab node[2595]: {"time":"2026-12-12T00:26:26.675Z","event":"api_started","host":"127.0.0.1","port":3000,"pid":2595}
+Dec 12 00:46:26 filelab node[574]: {"time":"2026-12-12T00:46:26.287Z","event":"api_started","host":"127.0.0.1","port":3000,"pid":574}
+Dec 12 01:00:53 filelab node[1544]: {"time":"2026-12-12T01:00:53.317Z","event":"api_started","host":"127.0.0.1","port":3000,"pid":1544,"version":"14-1.0.0"}
+Dec 12 01:28:27 filelab node[2820]: {"time":"2026-12-12T01:28:27.415Z","event":"api_started","host":"127.0.0.1","port":3000,"pid":2820,"version":"14-1.0.0"}
+Dec 12 01:35:46 filelab node[573]: {"time":"2026-12-12T01:35:46.873Z","event":"api_started","host":"127.0.0.1","port":3000,"pid":573,"version":"14-1.0.0"}
+Dec 12 02:07:57 filelab node[1492]: {"time":"2026-12-12T02:07:57.930Z","event":"api_started","host":"127.0.0.1","port":3000,"pid":1492,"version":"14-1.0.1"}
+Dec 12 02:12:03 filelab node[2788]: {"time":"2026-12-12T02:12:03.622Z","event":"api_started","host":"127.0.0.1","port":3000,"pid":2788,"version":"14-1.0.1"}
+Dec 12 02:13:52 filelab node[574]: {"time":"2026-12-12T02:13:52.975Z","event":"api_started","host":"127.0.0.1","port":3000,"pid":574,"version":"14-1.0.1"}
+
+==================================================
+Испытание: Остановка обработчика при непустой очереди (14-1.0.1)
+Дата: 2026-12-13 00:42:19 UTC   Версия: 14-1.0.1
+Параметры: systemctl stop filelab-worker, затем start; задержка 0
+Ожидается: API отвечает и показывает queued; после запуска worker задания выполняются
+Факт:
+Задание принято: ad5d3671-7042-48ab-b946-9e273138280c
+Задание принято: c429262f-6a89-44a0-88ac-bf1c2ff1a817
+51ef2cdd  failed  interrupted
+edcab005  succeeded  
+1ef95ada  succeeded  
+5ba8d205  succeeded  
+ad5d3671  queued  
+c429262f  queued  
+running=0
+API при остановленном worker: 200
+51ef2cdd  failed  interrupted
+edcab005  succeeded  
+1ef95ada  succeeded  
+5ba8d205  succeeded  
+ad5d3671  succeeded  
+c429262f  succeeded  
+running=0
+
+==================================================
+Испытание: Права: код и конфигурация не доступны на запись пользователю приложения
+Дата: 2026-12-13 00:42:23 UTC   Версия: 14-1.0.1
+Параметры: пользователь filelab
+Ожидается: Permission denied при записи в /opt/filelab и /etc
+Факт:
+drwxr-xr-x 4 root    root    4096 Dec 12 02:07 /opt/filelab
+drwxr-x--- 3 filelab filelab 4096 Dec 12 01:00 /var/lib/filelab
+drwxr-xr-x 2 root    root    4096 Dec 12 02:07 /var/www/filelab
+-rw------- 1 root root 268 Dec 12 02:12 /etc/filelab.env
+-rw-r--r-- 1 root root 352 Dec 12 02:07 /etc/systemd/system/filelab-api.service
+-rw-r--r-- 1 root root 361 Dec 12 02:07 /etc/systemd/system/filelab-worker.service
+touch: cannot touch '/opt/filelab/test': Permission denied
+touch: cannot touch '/etc/filelab.env': Permission denied

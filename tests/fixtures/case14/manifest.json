@@ -1,0 +1,17 @@
+[
+  {
+    "name": "a.txt",
+    "size": 3,
+    "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  },
+  {
+    "name": "b.txt",
+    "size": 3,
+    "sha256": "3608bca1e44ea6c4d268eb6db02260269892c0b42b86bbf1e77a6fa16c3c9282"
+  },
+  {
+    "name": "d.txt",
+    "size": 4,
+    "sha256": "be8dff00b0d468b29d804886729be5b430163ad625b1b621d943c2f80005281a"
+  }
+]

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка комплекта по манифесту</title>
+<style>
+  body { font: 16px/1.45 system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
+  fieldset, section { border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
+  label { display: block; margin: .5rem 0; }
+  button { padding: .4rem .9rem; font: inherit; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border: 1px solid #ccc; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  .state-queued { color: #8a6d00; } .state-running { color: #0b5cad; } .state-succeeded { color: #1a7f37; } .state-failed { color: #b42318; }
+  .status-matched { color: #1a7f37; } .status-modified, .status-missing { color: #b42318; } .status-extra { color: #8a6d00; }
+  code { font-size: .85em; word-break: break-all; } .msg { margin: .5rem 0; } .err { color: #b42318; }
+  tr.row { cursor: pointer; } tr.row:hover { background: #f3f6fa; }
+</style>
+</head>
+<body>
+<h1>Проверка доставленного комплекта по манифесту</h1>
+<p>Загрузите манифест (<code>manifest.json</code>) и ZIP-архив с фактически доставленными файлами. Сервис сверит каждый файл по размеру и SHA256 и ничего не изменит.</p>
+
+<form id="form">
+  <fieldset>
+    <legend>Новое задание</legend>
+    <label>1. Манифест (JSON): <input type="file" id="manifest" accept=".json,application/json" required></label>
+    <label>2. Архив доставки (ZIP): <input type="file" id="delivery" accept=".zip,application/zip" required></label>
+    <button type="submit">Отправить</button>
+    <div id="submit-msg" class="msg" role="status"></div>
+  </fieldset>
+</form>
+
+<section>
+  <h2>Найти задание по номеру</h2>
+  <input id="lookup" size="40" placeholder="номер задания"> <button id="lookup-btn" type="button">Показать</button>
+</section>
+
+<section id="details" hidden>
+  <h2>Задание <span id="d-id"></span></h2>
+  <div id="d-body"></div>
+</section>
+
+<h2>Последние задания <button id="refresh" type="button">Обновить</button></h2>
+<table>
+  <thead><tr><th>Номер</th><th>Состояние</th><th>Создано (UTC)</th><th>Итог</th></tr></thead>
+  <tbody id="jobs"></tbody>
+</table>
+<p class="msg" id="list-msg"></p>
+
+<script src="app.js"></script>
+</body>
+</html>
