@@ -237,7 +237,7 @@ curl http://100.x.y.z/api/health        # либо открыть http://100.x.y
 | 413 при загрузке | файл больше 10 MiB, суммарно больше 50 MiB; `client_max_body_size 64m` в Nginx |
 | После перезагрузки служб нет | `systemctl is-enabled …`; `sudo journalctl -b -u filelab-api`; путь `/usr/local/bin/node`; права на `/var/lib/filelab` |
 | Не подключается SSH | `systemctl status ssh` (или `ssh.socket`); `sudo sshd -T \| grep -E 'permitrootlogin\|passwordauthentication'`; проброс портов VirtualBox |
-| Виртуалка зависает при загрузке на «Loading essential drivers» | выключить машину (Машина → Закрыть → Выключить) и запустить заново; при повторении проверить I/O APIC и видеопамять в настройках VM |
+| Виртуалка зависает при загрузке на «Loading essential drivers» | выключить машину (Машина → Закрыть → Выключить) и запустить заново. На стенде автора причиной были настройки виртуальной машины; устранено в VirtualBox: Система → Ускорение → Интерфейс паравиртуализации = «Нет», Дисплей → Графический контроллер VMSVGA, видеопамять 32 МБ |
 
 ### 3.3. Один разобранный пример (задание `28be7db4-3743-411c-8b31-c9495aa8c2c2`, версия 14-1.0.1)
 

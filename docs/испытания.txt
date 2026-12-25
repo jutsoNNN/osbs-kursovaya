@@ -522,3 +522,7 @@ drwxr-xr-x 2 root    root    4096 Dec 12 02:07 /var/www/filelab
 -rw-r--r-- 1 root root 361 Dec 12 02:07 /etc/systemd/system/filelab-worker.service
 touch: cannot touch '/opt/filelab/test': Permission denied
 touch: cannot touch '/etc/filelab.env': Permission denied
+
+==================================================
+Примечание о перезагрузках (2026-12-25 21:13:02 UTC)
+Ранее при sudo reboot виртуальная машина иногда зависала на загрузке драйверов (Loading essential drivers). Причина: настройки VirtualBox. Исправлено: Система → Ускорение → Интерфейс паравиртуализации = Нет; Дисплей → графический контроллер VMSVGA, видеопамять 32 МБ. После изменений перезагрузки проходят без зависания при локальном подключении и через Tailscale.
