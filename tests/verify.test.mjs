@@ -92,6 +92,32 @@ test('повтор пути в ZIP отклоняется', async () => {
   await rejects(run([entry('a', '1')], makeZip([{ name: 'a', data: '1' }, { name: 'a', data: '2' }])), 'zip_duplicate_path');
 });
 
+test('повтор записи каталога в ZIP отклоняется', async () => {
+  const dir = { name: 'd/', data: '', mode: 0o040755 };
+  await rejects(run([], makeZip([dir, dir])), 'zip_duplicate_path');
+  await rejects(run([entry('d/f.txt', 'x')], makeZip([dir, { name: 'd/f.txt', data: 'x' }, dir])), 'zip_duplicate_path');
+});
+
+test('имя файла, совпавшее с именем каталога, отклоняется в любом порядке', async () => {
+  const dir = { name: 'a/', data: '', mode: 0o040755 };
+  await rejects(run([], makeZip([dir, { name: 'a', data: 'x' }])), 'zip_duplicate_path');
+  await rejects(run([], makeZip([{ name: 'a', data: 'x' }, dir])), 'zip_duplicate_path');
+});
+
+test('повтор каталога после нормализации Unicode отклоняется', async () => {
+  const composed = { name: 'caf\u00e9/', data: '', mode: 0o040755 };
+  const decomposed = { name: 'cafe\u0301/', data: '', mode: 0o040755 };
+  await rejects(run([], makeZip([composed, decomposed])), 'zip_duplicate_path');
+});
+
+test('одиночные каталоги и файлы внутри них по-прежнему допустимы', async () => {
+  const r = await run(
+    [entry('d/e/f.txt', 'x')],
+    makeZip([{ name: 'd/', data: '', mode: 0o040755 }, { name: 'd/e/', data: '', mode: 0o040755 }, { name: 'd/e/f.txt', data: 'x' }]),
+  );
+  assert.equal(r.summary.verdict, 'match');
+});
+
 for (const [title, name] of [['../', '../escape.txt'], ['вложенный ..', 'a/../../x'], ['абсолютный путь', '/etc/passwd'], ['буква диска', 'C:/x'], ['обратный слеш', 'a\\b.txt']]) {
   test(`небезопасное имя в ZIP (${title}) отклоняется`, async () => {
     await rejects(run([], makeZip([{ name, data: 'x' }])), 'zip_unsafe_path');

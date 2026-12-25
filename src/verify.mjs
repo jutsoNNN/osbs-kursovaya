@@ -150,7 +150,8 @@ export function readZip(zipPath, limits = DEFAULT_LIMITS) {
         if (openError) {
           return reject(new VerifyError('zip_invalid', 'Файл не является корректным ZIP-архивом'));
         }
-        const files = new Map(); // ключ: имя в NFC
+        const files = new Map(); // ключ: имя в NFC (только файлы)
+        const seen = new Set();  // ключи ВСЕХ записей, включая каталоги
         let total = 0;
         let done = false;
         const fail = (error) => {
@@ -173,6 +174,10 @@ export function readZip(zipPath, limits = DEFAULT_LIMITS) {
             const bare = isDirectory ? name.slice(0, -1) : name;
             const problem = pathProblem(bare, limits);
             if (problem) throw new VerifyError('zip_unsafe_path', `Небезопасное имя в архиве (${problem}): ${show(name)}`);
+            // Повтор пути отклоняется для любой записи: файла, каталога, а также имени файла, совпавшего с именем каталога.
+            const key = bare.normalize('NFC');
+            if (seen.has(key)) throw new VerifyError('zip_duplicate_path', `Повтор пути в архиве: ${show(name)}`);
+            seen.add(key);
             if ((entry.versionMadeBy >> 8) === 3) { // создано в Unix: в старших 16 битах режим файла
               const type = (entry.externalFileAttributes >>> 16) & 0o170000;
               if (type === 0o120000) throw new VerifyError('zip_symlink', `В архиве символьная ссылка: ${show(name)}`);
@@ -188,8 +193,6 @@ export function readZip(zipPath, limits = DEFAULT_LIMITS) {
               if (entry.uncompressedSize > limits.maxEntryBytes) {
                 throw new VerifyError('zip_too_large', `Файл в архиве слишком велик: ${show(name)}`);
               }
-              const key = bare.normalize('NFC');
-              if (files.has(key)) throw new VerifyError('zip_duplicate_path', `Повтор пути в архиве: ${show(name)}`);
               const stats = await hashEntry(zip, entry, limits.maxEntryBytes);
               total += stats.size;
               if (total > limits.maxTotalBytes) {
