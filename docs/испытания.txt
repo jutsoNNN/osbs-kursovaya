@@ -526,3 +526,27 @@ touch: cannot touch '/etc/filelab.env': Permission denied
 ==================================================
 Примечание о перезагрузках (2026-12-25 21:13:02 UTC)
 Ранее при sudo reboot виртуальная машина иногда зависала на загрузке драйверов (Loading essential drivers). Причина: настройки VirtualBox. Исправлено: Система → Ускорение → Интерфейс паравиртуализации = Нет; Дисплей → графический контроллер VMSVGA, видеопамять 32 МБ. После изменений перезагрузки проходят без зависания при локальном подключении и через Tailscale.
+
+==================================================
+Испытание: замечание проверяющего, повтор записей каталогов в ZIP
+Дата: 2026-12-25 21:46:02 UTC   Версия: 14-1.0.2
+Параметры: params={}
+Ожидается:
+- повтор записи каталога (dup-dir), совпадение имени файла с именем каталога в любом порядке (dir-then-file, file-then-dir), повтор файла (dup-file) — failed с error.code=zip_duplicate_path;
+- контрольный случай case14 — succeeded, matched=1, modified=1, missing=1, extra=1;
+- одиночные каталоги и файлы внутри них (ok-dirs) — succeeded, verdict=match;
+- npm test — tests 25, pass 25, fail 0.
+Факт:
+npm test (версия 14-1.0.2): tests 25, pass 25, fail 0.
+До установки те же архивы проверены по исходникам (verify из ~/filelab/src/verify.mjs, версия 14-1.0.2): dup-dir.zip, dir-then-file.zip, file-then-dir.zip, dup-file.zip — ошибка zip_duplicate_path; ok-dirs.zip с manifest-ok.json — verdict=match.
+Архивы собраны стандартным Python zipfile в /tmp/dupcheck. Задания отправлены через API http://127.0.0.1/api/jobs (params={}, два файла files: сначала манифест, затем ZIP) на установленную версию 14-1.0.2:
+| № | Задание | Вход (манифест + архив) | Состояние | error.code / error.message | summary |
+|---|---|---|---|---|---|
+| 1 | aa43fd2c-852b-40dd-9b66-9d605ef6e4fb | tests/fixtures/case14/manifest.json + tests/fixtures/case14/delivery.zip | succeeded | — | expectedFiles=3, deliveredFiles=3, matched=1, modified=1, missing=1, extra=1, verdict=mismatch |
+| 2 | 4a8fb6d0-88ca-466e-acfe-30a8b9840821 | manifest-empty.json + dup-dir.zip | failed | zip_duplicate_path: Повтор пути в архиве: "d/" | — |
+| 3 | 07a04830-0807-4bf7-838f-febe8f0014e7 | manifest-empty.json + dir-then-file.zip | failed | zip_duplicate_path: Повтор пути в архиве: "a" | — |
+| 4 | ad3de984-a7c8-4cbc-b06d-2264ff503daa | manifest-empty.json + file-then-dir.zip | failed | zip_duplicate_path: Повтор пути в архиве: "a/" | — |
+| 5 | 0cb4f5b3-d259-484d-bb6f-5a0de02df584 | manifest-empty.json + dup-file.zip | failed | zip_duplicate_path: Повтор пути в архиве: "f.txt" | — |
+| 6 | d3605f6f-3d2f-4e9a-bc10-8838a9a849ac | manifest-ok.json + ok-dirs.zip | succeeded | — | expectedFiles=1, deliveredFiles=1, matched=1, modified=0, missing=0, extra=0, verdict=match |
+После заданий 2–5 API отвечает: curl /api/health → {"status":"ok","version":"14-1.0.2","topic":"14"}; очередь не зависла — задание 6 выполнено после них. Журнал filelab-worker: job_failed с code=zip_duplicate_path для заданий 2–5; job_succeeded для задания 1 (verdict=mismatch) и задания 6 (verdict=match).
+Контроль на прежнем коде: новые тесты против src/verify.mjs из тега v14-1.0.1 — tests 25, pass 22, fail 3 (повтор записи каталога в ZIP; имя файла, совпавшее с именем каталога, в любом порядке; повтор каталога после нормализации Unicode); тест «одиночные каталоги и файлы внутри них по-прежнему допустимы» проходил и на прежнем коде.
